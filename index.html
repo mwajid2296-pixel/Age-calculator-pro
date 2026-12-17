@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B1B35">
+<title>Age Calculator Pro</title>
+<style>
+:root{
+  --navy:#0B1B35; --royal:#142B50; --yellow:#FFD43B; --silver:#DCE3ED; --white:#F8FAFF;
+  --yellow-deep:#E0A800; --err:#ff8a8a;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  min-height:100vh; font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; color:var(--white);
+  background:
+    radial-gradient(1200px 700px at 15% -10%, #1d3f75 0%, transparent 60%),
+    radial-gradient(900px 600px at 100% 100%, #163563 0%, transparent 55%),
+    linear-gradient(160deg,var(--navy),#071225 80%);
+  background-attachment:fixed; overflow-x:hidden; perspective:1400px;
+}
+
+/* ---------- Floating decorative 3D shapes ---------- */
+.shapes{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.shape{position:absolute;opacity:.9;animation:float var(--d,9s) ease-in-out infinite;animation-delay:var(--l,0s)}
+@keyframes float{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-26px) rotate(calc(var(--r,0deg) + 14deg))}}
+.sphere{width:var(--s,90px);height:var(--s,90px);border-radius:50%;
+  background:radial-gradient(circle at 30% 28%,#fff6c4,var(--yellow) 35%,var(--yellow-deep) 75%,#8a6500);
+  box-shadow:inset -10px -14px 24px rgba(120,80,0,.55),0 30px 50px rgba(0,0,0,.45),0 0 40px rgba(255,212,59,.25)}
+.ring{width:var(--s,120px);height:var(--s,120px);border-radius:50%;
+  border:14px solid transparent;
+  background:linear-gradient(145deg,#fff,var(--silver) 40%,#8794a8) border-box;
+  -webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  filter:drop-shadow(0 18px 18px rgba(0,0,0,.5))}
+.cube{width:var(--s,70px);height:var(--s,70px);border-radius:18px;
+  background:linear-gradient(145deg,#3a5c93,var(--royal) 55%,#0c1d3a);
+  border:2px solid rgba(220,227,237,.55);
+  box-shadow:inset 3px 3px 8px rgba(255,255,255,.3),inset -8px -10px 18px rgba(0,0,0,.45),0 26px 36px rgba(0,0,0,.5)}
+.tri{width:0;height:0;border-left:38px solid transparent;border-right:38px solid transparent;border-bottom:66px solid var(--silver);
+  filter:drop-shadow(0 20px 16px rgba(0,0,0,.5)) drop-shadow(-4px -3px 0 #fff)}
+.s1{top:7%;left:6%;--s:84px;--d:10s}
+.s2{top:14%;right:7%;--s:130px;--d:12s;--l:-3s}
+.s3{top:48%;left:-22px;--s:90px;--d:11s;--l:-5s;--r:20deg}
+.s4{bottom:10%;right:5%;--s:74px;--d:9s;--l:-2s;--r:-15deg}
+.s5{bottom:7%;left:9%;--d:13s;--l:-6s}
+.s6{top:56%;right:-28px;--s:70px;--d:8s;--l:-1s}
+
+/* ---------- Layout ---------- */
+.wrap{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top,0px)) 18px calc(40px + env(safe-area-inset-bottom,0px))}
+header{text-align:center;margin-bottom:30px}
+h1{
+  font-size:clamp(2rem,7.4vw,4rem);font-weight:900;letter-spacing:.04em;line-height:1.05;
+  background:linear-gradient(180deg,#fff 0%,var(--silver) 45%,#8f9db3 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 0 #0a1730) drop-shadow(0 14px 18px rgba(0,0,0,.55));
+}
+h1 b{background:linear-gradient(180deg,#fff3b0,var(--yellow) 50%,var(--yellow-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin-top:12px;color:var(--silver);font-size:clamp(.95rem,3.6vw,1.2rem);letter-spacing:.06em;opacity:.9}
+.bar{width:90px;height:5px;border-radius:5px;margin:18px auto 0;background:linear-gradient(90deg,transparent,var(--yellow),transparent);box-shadow:0 0 18px rgba(255,212,59,.7)}
+
+/* ---------- Glass panel ---------- */
+.panel{
+  position:relative;max-width:560px;margin:0 auto 38px;padding:26px 22px 24px;border-radius:30px;
+  background:linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 45%,rgba(20,43,80,.55));
+  border:1.5px solid rgba(220,227,237,.45);
+  backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
+  box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 -2px 0 rgba(0,0,0,.25) inset,
+    0 10px 0 -2px #0c1e3c,0 22px 30px rgba(0,0,0,.4),0 50px 80px rgba(0,0,0,.45);
+  overflow:hidden;
+}
+.panel::before{content:"";position:absolute;top:-60%;left:-30%;width:70%;height:200%;transform:rotate(18deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);pointer-events:none;animation:sheen 7s ease-in-out infinite}
+@keyframes sheen{0%,60%{left:-70%}100%{left:130%}}
+label{display:block;margin-bottom:10px;font-weight:600;letter-spacing:.05em;color:var(--silver);font-size:.95rem}
+.field{position:relative}
+input[type=date]{
+  width:100%;height:62px;padding:0 18px;border-radius:18px;font:600 1.15rem inherit;font-family:inherit;color:var(--white);
+  background:linear-gradient(180deg,#0a1830,#10244a);border:1.5px solid rgba(220,227,237,.4);outline:none;color-scheme:dark;
+  box-shadow:inset 0 6px 12px rgba(0,0,0,.55),inset 0 -1px 0 rgba(255,255,255,.12),0 1px 0 rgba(255,255,255,.2);
+  transition:border-color .3s,box-shadow .3s;
+}
+input[type=date]:focus{border-color:var(--yellow);box-shadow:inset 0 6px 12px rgba(0,0,0,.55),0 0 0 4px rgba(255,212,59,.22),0 0 24px rgba(255,212,59,.3)}
+.error{min-height:24px;margin:10px 4px 0;color:var(--err);font-size:.92rem;font-weight:600;opacity:0;transform:translateY(-4px);transition:.3s}
+.error.show{opacity:1;transform:none}
+.field.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.actions{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;margin-top:12px}
+
+/* ---------- 3D Buttons (press-down) ---------- */
+.btn{
+  position:relative;height:60px;border:0;border-radius:18px;font:800 1rem inherit;font-family:inherit;letter-spacing:.09em;cursor:pointer;
+  transform:translateY(0);transition:transform .12s var(--ease),box-shadow .12s var(--ease),filter .3s;overflow:hidden;
+}
+.btn::after{content:"";position:absolute;left:8%;right:8%;top:4px;height:44%;border-radius:14px 14px 40px 40px;
+  background:linear-gradient(180deg,rgba(255,255,255,.65),rgba(255,255,255,0));pointer-events:none}
+.btn-primary{color:#3a2a00;background:linear-gradient(180deg,#fff0a0,var(--yellow) 45%,#f0b800);
+  box-shadow:0 8px 0 #b98700,0 14px 18px rgba(0,0,0,.45),0 0 28px rgba(255,212,59,.45);animation:glow 2.8s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 8px 0 #b98700,0 14px 18px rgba(0,0,0,.45),0 0 46px rgba(255,212,59,.8)}}
+.btn-ghost{color:var(--navy);background:linear-gradient(180deg,#fff,var(--silver) 55%,#aab6c8);
+  box-shadow:0 8px 0 #7d8a9f,0 14px 18px rgba(0,0,0,.45)}
+.btn:hover{filter:brightness(1.06)}
+.btn:active,.btn.pressed{transform:translateY(7px)}
+.btn-primary:active,.btn-primary.pressed{animation:none;box-shadow:0 1px 0 #b98700,0 4px 8px rgba(0,0,0,.5),0 0 20px rgba(255,212,59,.6)}
+.btn-ghost:active,.btn-ghost.pressed{box-shadow:0 1px 0 #7d8a9f,0 4px 8px rgba(0,0,0,.5)}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--white);outline-offset:3px}
+
+/* ---------- Result cards ---------- */
+.results{display:none}
+.results.on{display:block}
+.grid-main{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-bottom:22px}
+.grid-sub{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;max-width:700px;margin:0 auto}
+.card{
+  position:relative;border-radius:28px;padding:30px 14px 24px;text-align:center;opacity:0;
+  transform:translateY(60px) rotateX(-18deg) scale(.94);transform-style:preserve-3d;
+  background:linear-gradient(155deg,#2a4c85 0%,var(--royal) 45%,#0d2145 100%);
+  border:2px solid transparent;
+  background-clip:padding-box;
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,.35),inset 0 -10px 22px rgba(0,0,0,.4),
+    0 2px 0 var(--silver),0 6px 0 #6f7e96,0 12px 0 #0a1a35,
+    0 22px 24px rgba(0,0,0,.35),0 40px 60px rgba(0,0,0,.4);
+  transition:transform .5s var(--ease),box-shadow .5s var(--ease);
+}
+.card::before{content:"";position:absolute;inset:-2px;border-radius:30px;z-index:-1;background:linear-gradient(145deg,#fff,var(--silver) 30%,#76849b 70%,#e8eef7)}
+.card::after{content:"";position:absolute;top:0;left:0;right:0;height:46%;border-radius:26px 26px 60% 60%/26px 26px 24px 24px;
+  background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0));pointer-events:none}
+.card.in{animation:rise .9s var(--ease) forwards;animation-delay:calc(var(--i)*.14s)}
+@keyframes rise{to{opacity:1;transform:translateY(0) rotateX(0) scale(1)}}
+.card.settled{opacity:1;transform:none;animation:none}
+.card.settled:hover{transform:translateY(-12px) rotateX(5deg) rotateY(-3deg);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -10px 22px rgba(0,0,0,.4),0 2px 0 var(--silver),0 6px 0 #6f7e96,0 12px 0 #0a1a35,0 36px 36px rgba(0,0,0,.4),0 64px 80px rgba(0,0,0,.45),0 0 40px rgba(255,212,59,.14)}
+.num{display:block;font-size:clamp(2.4rem,9vw,4.6rem);font-weight:900;line-height:1;font-variant-numeric:tabular-nums;
+  background:linear-gradient(180deg,#fff7c6,var(--yellow) 55%,#d99c00);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 rgba(90,60,0,.7)) drop-shadow(0 10px 12px rgba(0,0,0,.5));position:relative;z-index:1}
+.lbl{display:block;margin-top:12px;font-weight:700;letter-spacing:.18em;font-size:.82rem;color:var(--silver);position:relative;z-index:1}
+.card.sub .num{font-size:clamp(1.9rem,7vw,3.1rem)}
+.card.sub{padding:24px 14px 20px}
+.card.sub{background:linear-gradient(155deg,#223f72 0%,#122a52 50%,#0b1c3b 100%);background-clip:padding-box}
+.born-wrap{max-width:700px;margin:0 auto 22px}
+.card.born{padding:26px 16px 24px;background:linear-gradient(155deg,#2a4c85 0%,var(--royal) 45%,#0d2145 100%);background-clip:padding-box}
+.card.born .lbl.first{margin:0 0 10px}
+.day{display:block;font-size:clamp(2.2rem,9vw,4rem);font-weight:900;letter-spacing:.04em;line-height:1.05;position:relative;z-index:1;
+  background:linear-gradient(180deg,#fff,var(--silver) 55%,#8f9db3);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 rgba(5,15,35,.8)) drop-shadow(0 10px 12px rgba(0,0,0,.5))}
+.date{display:block;margin-top:10px;color:var(--yellow);font-weight:700;letter-spacing:.08em;font-size:clamp(.95rem,3.8vw,1.2rem);position:relative;z-index:1}
+.meta{text-align:center;margin-top:30px;color:var(--silver);font-size:.95rem;opacity:0;transition:opacity .8s .9s}
+.meta.on{opacity:.85}
+
+/* ---------- Entrance ---------- */
+.enter{opacity:0;transform:translateY(34px);animation:enter 1s var(--ease) forwards;animation-delay:var(--e,0s)}
+@keyframes enter{to{opacity:1;transform:none}}
+
+/* ---------- Responsive ---------- */
+@media (max-width:720px){
+  .grid-main{grid-template-columns:1fr;gap:20px}
+  .grid-main .card{display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:22px 16px;text-align:left}
+  .grid-main .card .lbl{margin:0;text-align:right;font-size:.9rem}
+  .grid-main .card .num{font-size:3rem}
+  .grid-sub{gap:16px}
+  .shape{opacity:.5}
+}
+@media (max-width:420px){
+  .actions{grid-template-columns:1fr}
+  .wrap{padding-left:14px;padding-right:14px}
+  .panel{padding:22px 16px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .shape{animation:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="shapes" aria-hidden="true">
+  <div class="shape sphere s1"></div>
+  <div class="shape ring s2"></div>
+  <div class="shape cube s3"></div>
+  <div class="shape sphere s4"></div>
+  <div class="shape tri s5"></div>
+  <div class="shape cube s6"></div>
+</div>
+
+<main class="wrap">
+  <header>
+    <h1 class="enter">AGE CALCULATOR <b>PRO</b></h1>
+    <p class="sub enter" style="--e:.15s">Discover Your Age in Every Detail.</p>
+    <div class="bar enter" style="--e:.3s"></div>
+  </header>
+
+  <section class="panel enter" style="--e:.35s" aria-label="Age calculator">
+    <label for="dob">Date of birth</label>
+    <div class="field" id="field">
+      <input type="date" id="dob" min="1900-01-01" aria-describedby="err">
+    </div>
+    <p class="error" id="err" role="alert"></p>
+    <div class="actions">
+      <button class="btn btn-primary" id="calc" type="button">CALCULATE AGE</button>
+      <button class="btn btn-ghost" id="reset" type="button">RESET</button>
+    </div>
+  </section>
+
+  <section class="results" id="results" aria-live="polite">
+    <div class="grid-main">
+      <article class="card" style="--i:0"><span class="num" data-k="years">0</span><span class="lbl">YEARS</span></article>
+      <article class="card" style="--i:1"><span class="num" data-k="months">0</span><span class="lbl">MONTHS</span></article>
+      <article class="card" style="--i:2"><span class="num" data-k="days">0</span><span class="lbl">DAYS</span></article>
+    </div>
+    <div class="born-wrap">
+      <article class="card born" style="--i:3"><span class="lbl first">YOU WERE BORN ON A</span><span class="day" id="bornDay">Monday</span><span class="date" id="bornDate"></span></article>
+    </div>
+    <div class="grid-sub">
+      <article class="card sub" style="--i:4"><span class="num" data-k="totalMonths">0</span><span class="lbl">TOTAL MONTHS</span></article>
+      <article class="card sub" style="--i:5"><span class="num" data-k="totalDays">0</span><span class="lbl">TOTAL DAYS</span></article>
+    </div>
+    <p class="meta" id="meta"></p>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const dob = $("dob"), err = $("err"), field = $("field"), results = $("results"), meta = $("meta");
+  const cards = [...document.querySelectorAll(".card")];
+  const nums = [...document.querySelectorAll(".num[data-k]")];
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let rafIds = [];
+
+  const pad = (n) => String(n).padStart(2, "0");
+  const todayStr = () => { const t = new Date(); return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`; };
+  dob.max = todayStr();
+
+  // Days in a given month (month is 0-11) – leap years handled by Date itself
+  const daysIn = (y, m) => new Date(y, m + 1, 0).getDate();
+
+  // Strictly parse YYYY-MM-DD and make sure the date really exists
+  function parse(v) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+    if (!m) return null;
+    const y = +m[1], mo = +m[2] - 1, d = +m[3];
+    const dt = new Date(y, mo, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== mo || dt.getDate() !== d) return null;
+    return { y, mo, d, dt };
+  }
+
+  function calcAge(b, now) {
+    let years = now.getFullYear() - b.y;
+    let months = now.getMonth() - b.mo;
+    let days = now.getDate() - b.d;
+    if (days < 0) {
+      // borrow days from the month before the current month
+      const pm = now.getMonth() - 1;
+      days += pm < 0 ? daysIn(now.getFullYear() - 1, 11) : daysIn(now.getFullYear(), pm);
+      months--;
+    }
+    if (months < 0) { months += 12; years--; }
+    const utcNow = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    const utcB = Date.UTC(b.y, b.mo, b.d);
+    return {
+      years, months, days,
+      totalMonths: years * 12 + months,
+      totalDays: Math.round((utcNow - utcB) / 86400000)
+    };
+  }
+
+  function showError(msg) {
+    err.textContent = msg; err.classList.add("show");
+    field.classList.remove("shake"); void field.offsetWidth; field.classList.add("shake");
+  }
+  function clearError() { err.classList.remove("show"); err.textContent = ""; }
+
+  function countUp(el, to) {
+    const fmt = (n) => n.toLocaleString("en-US");
+    if (reduce || to === 0) { el.textContent = fmt(to); return; }
+    const dur = Math.min(2200, 900 + Math.log10(to + 1) * 320);
+    const start = performance.now();
+    const step = (t) => {
+      const p = Math.min(1, (t - start) / dur);
+      const e = 1 - Math.pow(1 - p, 4); // ease-out quart
+      el.textContent = fmt(Math.round(to * e));
+      if (p < 1) rafIds.push(requestAnimationFrame(step)); else el.textContent = fmt(to);
+    };
+    rafIds.push(requestAnimationFrame(step));
+  }
+
+  function stopAnimations() { rafIds.forEach(cancelAnimationFrame); rafIds = []; }
+
+  function calculate() {
+    clearError();
+    const v = dob.value;
+    if (!v) return showError("Enter your date of birth to continue.");
+    const b = parse(v);
+    if (!b) return showError("That date doesn't exist. Check the day, month and year.");
+    const now = new Date();
+    const nowMid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (b.dt > nowMid) return showError("Date of birth can't be in the future. Pick today or earlier.");
+    if (b.y < 1900) return showError("Enter a year from 1900 onward.");
+
+    const r = calcAge(b, now);
+    stopAnimations();
+    $("bornDay").textContent = b.dt.toLocaleDateString("en-US", { weekday: "long" });
+    $("bornDate").textContent = b.dt.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+
+    // reset card state so the stagger replays on every calculation
+    results.classList.add("on");
+    meta.classList.remove("on");
+    cards.forEach((c) => { c.classList.remove("in", "settled"); void c.offsetWidth; c.classList.add("in"); });
+    nums.forEach((n, i) => {
+      n.textContent = "0";
+      setTimeout(() => countUp(n, r[n.dataset.k]), reduce ? 0 : 250 + i * 140);
+    });
+    setTimeout(() => cards.forEach((c) => { c.classList.remove("in"); c.classList.add("settled"); }), reduce ? 20 : 1800);
+
+    const next = new Date(now.getFullYear(), b.mo, b.d);
+    if (next < nowMid) next.setFullYear(now.getFullYear() + 1);
+    // Feb 29 births in non-leap years roll to Mar 1 in JS – show Feb 28/Mar 1 correctly
+    const untilBday = Math.round((next - nowMid) / 86400000);
+    meta.textContent = untilBday === 0
+      ? "Happy birthday! Today is your day."
+      : `Your next birthday is in ${untilBday.toLocaleString("en-US")} day${untilBday === 1 ? "" : "s"}.`;
+    setTimeout(() => meta.classList.add("on"), 50);
+
+    setTimeout(() => results.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }), 150);
+  }
+
+  function reset() {
+    stopAnimations();
+    dob.value = "";
+    dob.max = todayStr();
+    clearError();
+    results.classList.remove("on");
+    meta.classList.remove("on");
+    cards.forEach((c) => c.classList.remove("in", "settled"));
+    nums.forEach((n) => (n.textContent = "0"));
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    dob.focus({ preventScroll: true });
+  }
+
+  // Realistic press feedback for keyboard + touch too
+  document.querySelectorAll(".btn").forEach((b) => {
+    const down = () => b.classList.add("pressed");
+    const up = () => b.classList.remove("pressed");
+    b.addEventListener("pointerdown", down);
+    ["pointerup", "pointerleave", "pointercancel", "blur"].forEach((e) => b.addEventListener(e, up));
+    b.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") down(); });
+    b.addEventListener("keyup", up);
+  });
+
+  $("calc").addEventListener("click", calculate);
+  $("reset").addEventListener("click", reset);
+  dob.addEventListener("input", clearError);
+  dob.addEventListener("keydown", (e) => { if (e.key === "Enter") calculate(); });
+})();
+</script>
+</body>
+</html>
